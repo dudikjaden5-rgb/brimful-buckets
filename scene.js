@@ -99,16 +99,19 @@
     </linearGradient>`;
   }
 
-  function pileCap(rnd, cx, cy, rx, ry, size, rot) {
+  function pileCap(rnd, x, y, size, rot) {
     const id = ++uid;
     const tone = TONES[Math.floor(rnd() * TONES.length)];
     const moldy = rnd() < 0.22;
     const slimy = rnd() < 0.16;
+    const cx = 60;
+    const cy = 48;
+    const rx = 52;
+    const ry = 40;
     const d = capPath(cx, cy, rx, ry);
-    const vbH = Math.ceil(cy + ry * 1.1 + 4);
-    return `<div class="mush" style="left:${cx.toFixed(2)}%;top:${cy.toFixed(1)}px;width:${size.toFixed(1)}px;--rot:${rot.toFixed(1)}deg">
+    return `<div class="mush" style="left:${x.toFixed(2)}%;top:${y.toFixed(1)}px;width:${size.toFixed(1)}px;--rot:${rot.toFixed(1)}deg">
       <div class="mush-inner">
-        <svg viewBox="0 0 120 ${vbH}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
           <defs>${tonesDef(id, tone)}<clipPath id="cc-${id}"><path d="${d}"/></clipPath></defs>
           <path d="${d}" fill="url(#cg-${id})"/>
           ${decor(rnd, id, cx, cy, rx, ry, moldy, slimy)}
@@ -118,8 +121,6 @@
     </div>`;
   }
 
-  function capSpans(rx, ry) {}
-
   function gills(cx, cy, rx, ry, id) {
     const d = `M${(cx - rx + 5).toFixed(1)} ${(cy + ry * 0.4).toFixed(1)} C${(cx - rx * 0.55).toFixed(1)} ${(cy + ry * 1.08).toFixed(1)} ${(cx + rx * 0.55).toFixed(1)} ${(cy + ry * 1.08).toFixed(1)} ${(cx + rx - 5).toFixed(1)} ${(cy + ry * 0.4).toFixed(1)} C${(cx + rx * 0.5).toFixed(1)} ${(cy + ry * 0.76).toFixed(1)} ${(cx - rx * 0.5).toFixed(1)} ${(cy + ry * 0.76).toFixed(1)} ${(cx - rx + 5).toFixed(1)} ${(cy + ry * 0.4).toFixed(1)} Z`;
     let lines = '';
@@ -127,8 +128,7 @@
       const t = i / 9;
       const x = cx - rx * 0.72 + t * rx * 1.44;
       const y = cy + ry * (0.92 + Math.sin(Math.PI * t) * 0.12);
-      lines += `<path d="M${cx.toFixed(1)} ${(cy + ry * 0.55).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#8d7859" stroke-width="1" opacity=".55"/>
-`;
+      lines += `<path d="M${cx.toFixed(1)} ${(cy + ry * 0.55).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#8d7859" stroke-width="1" opacity=".55"/>`;
     }
     return `<clipPath id="gc-${id}"><path d="${d}"/></clipPath><path d="${d}" fill="url(#gg-${id})"/><g clip-path="url(#gc-${id})">${lines}</g>`;
   }
@@ -177,35 +177,31 @@
     for (let i = 0; i < 26; i++) {
       const x = 7 + rnd() * 86;
       const center = 1 - Math.pow(Math.abs(x - 50) / 50, 1.4);
-      const size = bw * (0.15 + Math.pow(rnd(), 1.5) * 0.22) * (0.82 + center * 0.4);
+      const size = bw * (0.16 + Math.pow(rnd(), 1.5) * 0.22) * (0.82 + center * 0.4);
       const y = rimCY + (rnd() - 0.6) * bh * 0.05;
       const rot = (rnd() - 0.5) * 24;
       pile.push({ x, y, size, rot });
     }
     pile.sort((a, b) => a.y - b.y);
-    back.innerHTML = pile.map((p) => {
-      const cx = 60;
-      const cy = 48;
-      return pileCap(rnd, cx, cy, 52, 40, p.size, p.rot).replace(`left:${cx}%`, `left:${p.x.toFixed(2)}%`).replace(`top:${cy}px`, `top:${p.y.toFixed(1)}px`);
-    }).join('');
+    back.innerHTML = pile.map((p) => pileCap(rnd, p.x, p.y, p.size, p.rot)).join('');
 
     const brim = [];
     for (let i = 0; i < 9; i++) {
       const x = 12 + rnd() * 76;
       const y = rimCY + bh * (0.035 + rnd() * 0.03);
-      const size = bw * (0.17 + rnd() * 0.1);
+      const size = bw * (0.18 + rnd() * 0.1);
       const rot = (rnd() - 0.5) * 26;
       brim.push({ x, y, size, rot });
     }
     brim.sort((a, b) => a.y - b.y);
-    front.innerHTML = brim.map((p) => pileCap(rnd, 60, 48, 52, 40, p.size, p.rot).replace(`left:60%`, `left:${p.x.toFixed(2)}%`).replace(`top:48px`, `top:${p.y.toFixed(1)}px`)).join('')
-      + spillMush(rnd, bw * (0.26 + rnd() * 0.04), 11, rimCY + bh * 0.004, -(96 + rnd() * 18))
-      + spillMush(rnd, bw * (0.24 + rnd() * 0.04), 89, rimCY + bh * 0.008, 96 + rnd() * 20);
+    front.innerHTML = brim.map((p) => pileCap(rnd, p.x, p.y, p.size, p.rot)).join('')
+      + spillMush(rnd, bw * (0.27 + rnd() * 0.04), 11, rimCY + bh * 0.004, -(96 + rnd() * 18))
+      + spillMush(rnd, bw * (0.25 + rnd() * 0.04), 89, rimCY + bh * 0.008, 96 + rnd() * 20);
 
     const stink = document.createElement('div');
     stink.className = 'stink';
     stink.setAttribute('aria-hidden', 'true');
-    stink.innerHTML = `<span>${stinkSvg()}</span><span>${stinkSvg()}</span><span>${stinkSvg()}</span>`;
+    stink.innerHTML = `<span style="--d:0s">${stinkSvg()}</span><span style="--d:2.4s">${stinkSvg()}</span><span style="--d:4.6s">${stinkSvg()}</span>`;
     vessel.appendChild(stink);
 
     const flies = document.createElement('div');
